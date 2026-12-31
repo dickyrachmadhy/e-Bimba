@@ -1,0 +1,25 @@
+{
+  "name": "e-BimBa — Belajar Sambil Bermain",
+  "short_name": "e-BimBa",
+  "description": "Aplikasi Bimba Pre-Sekolah interaktif dengan suara Google untuk Membaca, Menulis, Berhitung, Mencocokan Gambar, dan Merangkai Kata.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBEB",
+  "theme_color": "#38BDF8",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
