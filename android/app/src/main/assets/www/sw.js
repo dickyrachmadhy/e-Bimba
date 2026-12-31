@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ebimba-v1.0.0';
+const CACHE_NAME = 'ebimba-v1.0.1';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/modules/mencocokan.js',
   './js/modules/merangkai.js',
   './js/modules/raport.js',
+  './js/modules/about.js',
   './js/app.js',
   './assets/icon-192.png',
   './assets/icon-512.png'

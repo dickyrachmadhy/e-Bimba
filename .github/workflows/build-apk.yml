@@ -62,7 +62,28 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle-build.log
+
+      - name: Write Gradle error summary (if failed)
+        if: failure()
+        run: |
+          echo "### Gradle Build Error Log (Tail)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f /tmp/gradle-build.log ]; then
+            grep -n -C 5 -E "FAILURE:|What went wrong:|Execution failed|error:|Duplicate class" /tmp/gradle-build.log | tail -n 120 >> "$GITHUB_STEP_SUMMARY" || tail -n 80 /tmp/gradle-build.log >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "gradle-build.log not found" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Gradle log (if failed)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-error-log
+          path: /tmp/gradle-build.log
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

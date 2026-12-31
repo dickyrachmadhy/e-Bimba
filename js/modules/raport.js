@@ -174,6 +174,9 @@ window.RaportScreen = (function () {
         <div class="legend-note">
           Keterangan Predikat PAUD/Bimba: <b>BSB</b> Berkembang Sangat Baik (≥85%) • <b>BSH</b> Berkembang Sesuai Harapan (70–84%) • <b>MB</b> Mulai Berkembang (45–69%) • <b>BB</b> Belum Berkembang / Belum Dicoba
         </div>
+        <div class="legend-note" style="margin-top:6px;padding-top:6px;border-top:1.5px dashed #E2E8F0;color:#64748B;">
+          © 2026 <b>e-BimBa</b> • Developed by <b>Dicky Rachmadi, S.Kom.</b> • WA: 087775760360
+        </div>
       </div>
 
       <div class="raport-actions no-print">

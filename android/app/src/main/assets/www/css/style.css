@@ -830,8 +830,207 @@ button {
 .parent-footer {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 4px;
+}
+
+.mini-copyright {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.mini-copyright b {
+  color: var(--sky-dark);
+}
+
+/* ---------- About Apps Screen ---------- */
+.about-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-xl);
+  padding: 20px 18px;
+  box-shadow: var(--shadow-card);
+  border: 3px solid #BAE6FD;
+  margin-bottom: 12px;
+}
+.about-hero {
+  text-align: center;
+  padding-bottom: 16px;
+  border-bottom: 2.5px dashed #BAE6FD;
+  margin-bottom: 14px;
+}
+.about-logo {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  box-shadow: 0 8px 18px rgba(14, 165, 233, 0.25);
+  margin-bottom: 10px;
+}
+.about-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--sky-soft);
+  color: var(--sky-dark);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+.about-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  background: linear-gradient(90deg, #0284C7, #7C3AED, #E11D48);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.about-tagline {
+  margin: 2px 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-mid);
+}
+.about-desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-mid);
+}
+.about-section-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text-dark);
+  margin: 14px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.spec-list {
+  background: #F8FAFC;
+  border: 2px solid #E2E8F0;
+  border-radius: 18px;
+  padding: 4px 12px;
+}
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1.5px dashed #E2E8F0;
+  font-size: 12.5px;
+}
+.spec-row:last-child { border-bottom: none; }
+.spec-key {
+  font-weight: 700;
+  color: var(--text-soft);
+  flex-shrink: 0;
+}
+.spec-val {
+  font-weight: 800;
+  color: var(--text-dark);
+  text-align: right;
+}
+.about-modules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.about-mod-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #FFFBEB;
+  border: 1.5px solid #FDE68A;
+  font-size: 13px;
+}
+.about-mod-chip > span { font-size: 22px; }
+.about-mod-chip strong { display: block; font-weight: 900; color: var(--text-dark); line-height: 1.2; }
+.about-mod-chip small { font-size: 11px; font-weight: 700; color: var(--text-soft); }
+
+.dev-card {
+  background: linear-gradient(135deg, #F0F9FF 0%, #FFFBEB 100%);
+  border: 2.5px solid var(--sky);
+  border-radius: 22px;
+  padding: 18px 14px;
+  text-align: center;
+}
+.dev-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid var(--mango);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 8px;
+}
+.dev-name {
+  font-size: 19px;
+  font-weight: 900;
+  color: #0F172A;
+}
+.dev-role {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--sky-dark);
+  margin-bottom: 12px;
+}
+.dev-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.contact-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #FFFFFF;
+  text-align: left;
+  transition: transform 0.12s;
+}
+.contact-btn:active { transform: translateY(2px); }
+.contact-btn.wa {
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+  box-shadow: 0 4px 0 #15803D;
+}
+.contact-btn.ig {
+  background: linear-gradient(135deg, #EC4899 0%, #F97316 100%);
+  box-shadow: 0 4px 0 #BE185D;
+}
+.contact-btn .c-icon { font-size: 24px; }
+.contact-btn .c-info { flex: 1; line-height: 1.2; }
+.contact-btn .c-info small { display: block; font-size: 10.5px; font-weight: 700; opacity: 0.9; }
+.contact-btn .c-info strong { font-size: 14px; font-weight: 900; }
+.contact-btn .c-arrow { font-size: 18px; font-weight: 900; opacity: 0.9; }
+
+.copyright-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #CBD5E1;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-mid);
+}
+.copyright-box strong {
+  color: var(--text-dark);
 }
 
 /* ---------- Module Stage Common ---------- */

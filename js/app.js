@@ -266,8 +266,12 @@ window.App = (function () {
       </button>
 
       <div class="parent-footer">
-        <button id="btn-open-settings" class="btn-3d btn-white btn-sm">⚙️ Pengaturan Suara & Musik</button>
-        <button id="btn-open-profiles" class="btn-3d btn-white btn-sm">👨‍👧 Profil Anak</button>
+        <button id="btn-open-settings" class="btn-3d btn-white btn-sm">⚙️ Suara</button>
+        <button id="btn-open-profiles" class="btn-3d btn-white btn-sm">👨‍👧 Profil</button>
+        <button id="btn-open-about" class="btn-3d btn-white btn-sm">ℹ️ Tentang</button>
+      </div>
+      <div id="home-copyright" class="mini-copyright" role="button" tabindex="0">
+        © 2026 <b>Dicky Rachmadi, S.Kom.</b> • e-BimBa v1.0.0
       </div>
     `;
 
@@ -307,6 +311,18 @@ window.App = (function () {
       BimbaAudio.unlock();
       BimbaAudio.playPop();
       openProfileModal();
+    });
+
+    screenRoot.querySelector('#btn-open-about').addEventListener('click', () => {
+      BimbaAudio.unlock();
+      BimbaAudio.playPop();
+      openAbout();
+    });
+
+    screenRoot.querySelector('#home-copyright').addEventListener('click', () => {
+      BimbaAudio.unlock();
+      BimbaAudio.playPop();
+      openAbout();
     });
 
     if (withGreeting) {
@@ -399,6 +415,14 @@ window.App = (function () {
     topBar.classList.remove('hidden');
     btnHome.classList.remove('hidden');
     window.RaportScreen.render(screenRoot);
+  }
+
+  function openAbout() {
+    cleanupModule();
+    currentScreen = 'about';
+    topBar.classList.remove('hidden');
+    btnHome.classList.remove('hidden');
+    window.AboutScreen.render(screenRoot);
   }
 
   /* ---------- Celebration Overlay ---------- */
@@ -754,7 +778,7 @@ window.App = (function () {
       goHome(false);
       return true;
     }
-    if (currentScreen === 'module' || currentScreen === 'raport' || currentScreen === 'add-profile') {
+    if (currentScreen === 'module' || currentScreen === 'raport' || currentScreen === 'about' || currentScreen === 'add-profile') {
       goHome(false);
       return true;
     }
