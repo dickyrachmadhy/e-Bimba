@@ -205,7 +205,8 @@ window.App = (function () {
     const a = BimbaStorage.getAnalytics();
     const targetMin = D.dailyTargetMinutes(p.age);
     const goalPct = Math.min(100, Math.round((a.todayMinutes / targetMin) * 100));
-    const recLevel = D.recommendedLevel(p.age);
+    const recLevel = D.recommendedLevel(p.age, 'membaca');
+    const totalLevelsAll = D.MODULES.reduce((acc, m) => acc + m.levels.length, 0);
 
     screenRoot.innerHTML = `
       <div class="hero-banner">
@@ -235,21 +236,22 @@ window.App = (function () {
 
       <div class="section-heading">
         <span>🎮 Pilih Metode Belajar</span>
-        <span class="hint">5 Modul • 4 Level</span>
+        <span class="hint">5 Modul • ${totalLevelsAll} Tahap biMBA</span>
       </div>
 
       <div class="modules-grid">
         ${D.MODULES.map((m) => {
           const stars = BimbaStorage.getModuleTotalStars(m.id);
+          const maxStars = m.levels.length * 3;
           return `
             <button class="module-card ${m.colorClass} ${m.fullSpan ? 'full-span' : ''}" data-module="${m.id}">
               <div class="module-icon">${m.icon}</div>
               <div class="module-info">
-                <div class="module-num">Modul ${m.num}</div>
+                <div class="module-num">Modul ${m.num} • ${m.levels.length} Lv</div>
                 <div class="module-title">${m.title}</div>
                 <div class="module-desc">${m.subtitle}</div>
                 ${m.hasVoiceBadge ? `<span class="voice-chip">🎤 Aktifkan Voice</span>` : ''}
-                <div class="module-meta">⭐ ${stars}/12 Bintang</div>
+                <div class="module-meta">⭐ ${stars}/${maxStars} Bintang</div>
               </div>
             </button>
           `;
@@ -271,7 +273,7 @@ window.App = (function () {
         <button id="btn-open-about" class="btn-3d btn-white btn-sm">ℹ️ Tentang</button>
       </div>
       <div id="home-copyright" class="mini-copyright" role="button" tabindex="0">
-        © 2026 <b>Dicky Rachmadi, S.Kom.</b> • e-BimBa v1.0.0
+        © 2026 <b>Dicky Rachmadi, S.Kom.</b> • e-BimBa v1.1.0
       </div>
     `;
 
@@ -337,7 +339,7 @@ window.App = (function () {
     const mod = window.BIMBA_DATA.MODULES.find((m) => m.id === moduleId);
     if (!mod) return;
     const p = BimbaStorage.getActiveProfile();
-    const rec = window.BIMBA_DATA.recommendedLevel(p ? p.age : 4);
+    const rec = window.BIMBA_DATA.recommendedLevel(p ? p.age : 4, mod.id);
 
     modalRoot.innerHTML = `
       <div class="modal-card">
@@ -346,7 +348,7 @@ window.App = (function () {
           <button class="icon-btn" id="modal-close" aria-label="Tutup">✖️</button>
         </div>
         <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:#64748B;">
-          Pilih level belajar untuk <b>${p.name}</b> (${p.age} tahun):
+          Kurikulum biMBA AIUEO (${mod.levels.length} level) untuk <b>${p.name}</b> (${p.age} tahun):
         </p>
         <div class="level-list">
           ${mod.levels
@@ -359,7 +361,7 @@ window.App = (function () {
                   <div class="level-num" style="background:${mod.accent}">${lv.id}</div>
                   <div class="level-info">
                     <div class="level-title">
-                      ${lv.title}
+                      ${lv.code ? `<span class="code-tag">${lv.code}</span>` : ''}${lv.title}
                       ${isRec ? `<span class="level-rec-tag">Cocok Usia</span>` : ''}
                     </div>
                     <div class="level-desc">${lv.desc}</div>
@@ -431,7 +433,7 @@ window.App = (function () {
     const praise = BimbaAudio.praiseComplete();
     const modInfo = window.BIMBA_DATA.MODULES.find((m) => m.id === moduleId);
     const starsHtml = '⭐'.repeat(entry.stars) + '☆'.repeat(3 - entry.stars);
-    const hasNext = level < 4;
+    const hasNext = modInfo ? level < modInfo.levels.length : false;
 
     // Generate confetti pieces
     const colors = ['#F43F5E', '#FBBF24', '#34D399', '#38BDF8', '#A78BFA', '#FB923C'];
@@ -515,6 +517,10 @@ window.App = (function () {
           <button id="set-voice" class="switch-btn ${s.voiceEnabled ? 'on' : ''}">${s.voiceEnabled ? 'AKTIF' : 'MATI'}</button>
         </div>
         <div class="setting-row">
+          <span>🌐 Paksa Suara Google Online (WiFi)</span>
+          <button id="set-online" class="switch-btn ${s.preferOnlineVoice ? 'on' : ''}">${s.preferOnlineVoice ? 'AKTIF' : 'AUTO'}</button>
+        </div>
+        <div class="setting-row">
           <span>📖 Baca Otomatis Saat Buka Kartu</span>
           <button id="set-auto" class="switch-btn ${s.autoRead ? 'on' : ''}">${s.autoRead ? 'AKTIF' : 'MATI'}</button>
         </div>
@@ -534,13 +540,18 @@ window.App = (function () {
           <button id="set-sfx" class="switch-btn ${s.sfxEnabled ? 'on' : ''}">${s.sfxEnabled ? 'AKTIF' : 'MATI'}</button>
         </div>
 
-        <div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:#F0F9FF;font-size:12px;font-weight:700;color:#0369A1;">
+        <div id="voice-engine-label" style="margin-top:12px;padding:10px 12px;border-radius:14px;background:#F0F9FF;font-size:12px;font-weight:700;color:#0369A1;">
           Engine Suara: <b>${BimbaAudio.getVoiceLabel()}</b>
         </div>
 
         <button id="btn-test-voice" class="btn-3d btn-sky btn-sm btn-block" style="margin-top:12px;">
           🔊 Tes Suara Pujian Google
         </button>
+        ${BimbaAudio.hasNativeTTS()
+          ? `<button id="btn-tts-settings" class="btn-3d btn-white btn-sm btn-block" style="margin-top:8px;">
+              🛠️ Buka Pengaturan Suara (TTS) HP
+            </button>`
+          : ''}
       </div>
     `;
     modalRoot.classList.remove('hidden');
@@ -554,6 +565,15 @@ window.App = (function () {
       e.currentTarget.classList.toggle('on', next);
       e.currentTarget.textContent = next ? 'AKTIF' : 'MATI';
       syncHeaderToggles();
+    });
+    modalRoot.querySelector('#set-online').addEventListener('click', (e) => {
+      const next = !BimbaStorage.getSettings().preferOnlineVoice;
+      BimbaStorage.updateSettings({ preferOnlineVoice: next, voiceEnabled: true });
+      e.currentTarget.classList.toggle('on', next);
+      e.currentTarget.textContent = next ? 'AKTIF' : 'AUTO';
+      modalRoot.querySelector('#voice-engine-label').innerHTML = `Engine Suara: <b>${BimbaAudio.getVoiceLabel()}</b>`;
+      syncHeaderToggles();
+      BimbaAudio.speak(next ? 'Mode suara Google online aktif!' : 'Mode suara otomatis aktif!', { force: true });
     });
     modalRoot.querySelector('#set-auto').addEventListener('click', (e) => {
       const next = !BimbaStorage.getSettings().autoRead;
@@ -585,6 +605,12 @@ window.App = (function () {
       const p = BimbaStorage.getActiveProfile();
       BimbaAudio.speak(`Halo ${p ? p.name : 'Sayang'}! Hebat sekali, ayo semangat belajar di e-BimBa ya!`, { force: true });
     });
+    const ttsSetBtn = modalRoot.querySelector('#btn-tts-settings');
+    if (ttsSetBtn) {
+      ttsSetBtn.addEventListener('click', () => {
+        BimbaAudio.openDeviceTTSSettings();
+      });
+    }
   }
 
   /* ---------- Profile Switcher / Editor Modal ---------- */

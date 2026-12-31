@@ -1033,6 +1033,178 @@ button {
   color: var(--text-dark);
 }
 
+/* ---------- Authentic biMBA Worksheet Style (Blue–Yellow–Red Tri-Band) ---------- */
+.worksheet-sheet {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: linear-gradient(90deg, #38BDF8 0%, #38BDF8 15%, #FEF08A 15%, #FEF08A 85%, #FB7185 85%, #FB7185 100%);
+  border: 4px solid #1E293B;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+  padding: 12px 12px 14px;
+  margin-bottom: 12px;
+}
+.ws-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid #334155;
+  border-radius: 14px;
+  padding: 6px 11px;
+  margin-bottom: 12px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #0F172A;
+}
+.ws-code {
+  color: #1D4ED8;
+  letter-spacing: 0.3px;
+}
+.ws-child-name {
+  color: #BE123C;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ws-row {
+  display: grid;
+  grid-template-columns: 1fr 78px;
+  gap: 10px;
+  align-items: center;
+}
+.ws-eq-pill {
+  background: #FFFFFF;
+  border: 3.5px solid #475569;
+  box-shadow: inset 0 -3px 0 #CBD5E1, 0 3px 6px rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  font-size: 26px;
+  font-weight: 900;
+  color: #0F172A;
+  cursor: pointer;
+}
+.ws-eq-pill.active-row {
+  border-color: #2563EB;
+  background: #EFF6FF;
+}
+.ws-ans-box {
+  height: 54px;
+  background: #FFFFFF;
+  border: 3.5px solid #475569;
+  box-shadow: inset 0 -3px 0 #CBD5E1, 0 3px 6px rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #0F172A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+.ws-ans-box.active {
+  border-color: #D97706;
+  background: #FEF3C7;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+  transform: scale(1.06);
+}
+.ws-ans-box.correct {
+  border-color: #059669;
+  background: #D1FAE5;
+  color: #065F46;
+}
+.ws-ans-box.wrong {
+  border-color: #E11D48;
+  background: #FFE4E6;
+  color: #9F1239;
+  animation: shakeX 0.35s ease;
+}
+.ws-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2.5px solid #475569;
+  border-radius: 14px;
+}
+.ws-deco-emoji {
+  font-size: 36px;
+  line-height: 1;
+}
+.ws-stamp {
+  border: 3px dashed #E11D48;
+  color: #BE123C;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 900;
+  text-align: center;
+  transform: rotate(-4deg);
+  background: #FFF1F2;
+}
+.ws-stamp.done {
+  border-style: solid;
+  border-color: #059669;
+  color: #065F46;
+  background: #D1FAE5;
+  animation: pop 0.4s ease;
+}
+.ws-numpad {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  background: #FFFFFF;
+  padding: 10px;
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+  border: 2.5px solid #BAE6FD;
+  margin-bottom: 10px;
+}
+.ws-key {
+  padding: 11px 0;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 100%);
+  border: 2px solid #38BDF8;
+  box-shadow: 0 3px 0 #0284C7;
+  font-size: 20px;
+  font-weight: 900;
+  color: #0C4A6E;
+}
+.ws-key:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0284C7;
+}
+.dicte-banner {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FFEDD5 100%);
+  border: 3px dashed #EA580C;
+  border-radius: 18px;
+  padding: 16px 12px;
+  margin-bottom: 12px;
+}
+.code-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 900;
+  background: #0F172A;
+  color: #FEF08A;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  margin-right: 4px;
+}
+
 /* ---------- Module Stage Common ---------- */
 .module-header {
   display: flex;

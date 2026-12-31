@@ -48,7 +48,7 @@ window.RaportScreen = (function () {
       `*Capaian 5 Aspek:*`
     ];
     a.moduleStats.forEach((m) => {
-      lines.push(`${m.icon} ${m.title}: ${m.predikat.code} (${m.avgAccuracy}% • Lv ${m.highestLevel}/4)`);
+      lines.push(`${m.icon} ${m.title}: ${m.predikat.code} (${m.avgAccuracy}% • Lv ${m.highestLevel}/${m.totalLevels})`);
     });
     return lines.join('\n');
   }
@@ -120,7 +120,7 @@ window.RaportScreen = (function () {
               <div class="progress-fill" style="width:${m.sessions ? m.avgAccuracy : 0}%; background:${m.accent};"></div>
             </div>
             <div class="aspect-meta">
-              <span>Level ${m.highestLevel}/4 • ${m.sessions} sesi • ${m.minutes} mnt</span>
+              <span>Level ${m.highestLevel}/${m.totalLevels} • ${m.sessions} sesi • ${m.minutes} mnt</span>
               <span>⭐ ${m.stars}/${m.maxStars} &nbsp;(${m.avgAccuracy}%)</span>
             </div>
           </div>

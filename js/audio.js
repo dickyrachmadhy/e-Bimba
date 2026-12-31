@@ -1,9 +1,10 @@
 /* =====================================================================
-   e-BimBa — Audio Engine:
-   1. Google Indonesian TTS (Native AndroidTTS bridge -> Web Speech API)
-   2. Speech Recognition (Native AndroidSpeech -> Web SpeechRecognition)
-   3. Cheerful Children's Background Music (Web Audio API Xylophone)
-   4. Tactile Playful SFX (Pop, Correct, Wrong, Sparkle, Fanfare)
+   e-BimBa — Audio Engine v2.0 (Bulletproof 3-Layer Indonesian Voice)
+   1. Native Android TTS (Google TTS id-ID / Default TTS -> Online MP3 Stream)
+   2. Web Speech API (Browser Indonesian Google voice preference)
+   3. Online Google Translate Indonesian TTS Audio fallback (Browser WiFi)
+   4. Cheerful Children's Background Music (Web Audio API Xylophone)
+   5. Playful SFX (Pop, Correct, Wrong, Sparkle, Fanfare, Stamp)
    ===================================================================== */
 
 window.BimbaAudio = (function () {
@@ -17,6 +18,8 @@ window.BimbaAudio = (function () {
   let selectedVoice = null;
   let speechCallback = null;
   let activeRecognition = null;
+  let webOnlineAudio = null;
+  let duckTimer = null;
 
   function ensureCtx() {
     if (!audioCtx) {
@@ -28,7 +31,7 @@ window.BimbaAudio = (function () {
       masterGain.connect(audioCtx.destination);
 
       musicGain = audioCtx.createGain();
-      musicGain.gain.value = BimbaStorage.getSettings().musicVolume || 0.22;
+      musicGain.gain.value = BimbaStorage.getSettings().musicVolume || 0.18;
       musicGain.connect(masterGain);
     }
     if (audioCtx.state === 'suspended') {
@@ -42,10 +45,9 @@ window.BimbaAudio = (function () {
     if (!('speechSynthesis' in window)) return;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return;
-    // Priority: Google Bahasa Indonesia -> any id-ID -> any id
     selectedVoice =
       voices.find((v) => /google/i.test(v.name) && /^id/i.test(v.lang)) ||
-      voices.find((v) => /bahasa indonesia/i.test(v.name)) ||
+      voices.find((v) => /bahasa indonesia|damayanti|gadis|ardi/i.test(v.name)) ||
       voices.find((v) => /^id[-_]ID/i.test(v.lang)) ||
       voices.find((v) => /^id/i.test(v.lang)) ||
       null;
@@ -60,68 +62,137 @@ window.BimbaAudio = (function () {
     return typeof window.AndroidTTS !== 'undefined' && typeof window.AndroidTTS.speak === 'function';
   }
 
-  function duckMusic(active) {
+  function duckMusic(active, autoReleaseMs = 0) {
+    if (duckTimer) {
+      clearTimeout(duckTimer);
+      duckTimer = null;
+    }
     isDucking = active;
     if (!musicGain || !audioCtx) return;
-    const base = BimbaStorage.getSettings().musicVolume || 0.22;
-    const target = active ? Math.min(0.05, base * 0.25) : base;
+    const base = BimbaStorage.getSettings().musicVolume || 0.18;
+    const target = active ? Math.min(0.04, base * 0.2) : base;
     try {
       musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
       musicGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.08);
     } catch (e) {}
+    if (active && autoReleaseMs > 0) {
+      duckTimer = setTimeout(() => duckMusic(false), autoReleaseMs);
+    }
+  }
+
+  function stopWebOnlineAudio() {
+    if (webOnlineAudio) {
+      try {
+        webOnlineAudio.pause();
+        webOnlineAudio.src = '';
+      } catch (e) {}
+      webOnlineAudio = null;
+    }
+  }
+
+  function playWebOnlineTTS(text, onEnd) {
+    stopWebOnlineAudio();
+    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+    if (!clean) {
+      duckMusic(false);
+      if (onEnd) onEnd();
+      return;
+    }
+    try {
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id&q=${encodeURIComponent(clean)}`;
+      const audio = new Audio(url);
+      audio.volume = 1.0;
+      webOnlineAudio = audio;
+      audio.onended = () => {
+        webOnlineAudio = null;
+        duckMusic(false);
+        if (onEnd) onEnd();
+      };
+      audio.onerror = () => {
+        webOnlineAudio = null;
+        duckMusic(false);
+        if (onEnd) onEnd();
+      };
+      audio.play().catch(() => {
+        webOnlineAudio = null;
+        duckMusic(false);
+        if (onEnd) onEnd();
+      });
+    } catch (e) {
+      duckMusic(false);
+      if (onEnd) onEnd();
+    }
   }
 
   function speak(text, opts = {}) {
     const settings = BimbaStorage.getSettings();
     if (!settings.voiceEnabled && !opts.force) return;
-    if (!text) return;
+    const clean = String(text || '').trim();
+    if (!clean) return;
 
     const rate = opts.rate || 0.9;
-    const pitch = opts.pitch || 1.12;
+    const pitch = opts.pitch || 1.1;
+    const estMs = Math.min(8500, Math.max(1500, clean.length * 85));
 
     stopSpeaking();
-    duckMusic(true);
+    duckMusic(true, estMs);
 
+    // Layer 1: Native Android Bridge (handles offline TTS + automatic MediaPlayer Google MP3 stream fallback)
     if (hasNativeTTS()) {
       try {
-        window.AndroidTTS.speak(String(text), Number(rate), Number(pitch));
-        // Auto-unduck after rough speech duration
-        const ms = Math.min(7000, Math.max(1200, text.length * 85));
-        setTimeout(() => duckMusic(false), ms);
-        return;
+        const useOnlineOnly = settings.preferOnlineVoice && typeof window.AndroidTTS.speakOnline === 'function';
+        if (useOnlineOnly) {
+          window.AndroidTTS.speakOnline(clean);
+          return;
+        }
+        const ok = window.AndroidTTS.speak(clean, Number(rate), Number(pitch));
+        if (ok !== false) return;
       } catch (e) {
-        console.warn('AndroidTTS fallback:', e);
+        console.warn('AndroidTTS error:', e);
+      }
+      if (typeof window.AndroidTTS.speakOnline === 'function') {
+        try {
+          window.AndroidTTS.speakOnline(clean);
+          return;
+        } catch (e) {}
       }
     }
 
-    if (!('speechSynthesis' in window)) {
-      duckMusic(false);
+    // Layer 2: Browser preference (if user chose Online Google Voice explicitly)
+    if (settings.preferOnlineVoice) {
+      playWebOnlineTTS(clean, opts.onEnd);
       return;
     }
 
-    try {
-      loadBestVoice();
-      const utter = new SpeechSynthesisUtterance(String(text));
-      utter.lang = 'id-ID';
-      utter.rate = rate;
-      utter.pitch = pitch;
-      utter.volume = 1.0;
-      if (selectedVoice) utter.voice = selectedVoice;
-      utter.onend = () => {
-        duckMusic(false);
-        if (typeof opts.onEnd === 'function') opts.onEnd();
-      };
-      utter.onerror = () => {
-        duckMusic(false);
-        if (typeof opts.onEnd === 'function') opts.onEnd();
-      };
-      window.speechSynthesis.speak(utter);
-    } catch (e) {
-      duckMusic(false);
+    // Layer 3: Web Speech API (Desktop / Chrome Mobile)
+    if ('speechSynthesis' in window) {
+      try {
+        loadBestVoice();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = 'id-ID';
+        utter.rate = rate;
+        utter.pitch = pitch;
+        utter.volume = 1.0;
+        if (selectedVoice) utter.voice = selectedVoice;
+        utter.onend = () => {
+          duckMusic(false);
+          if (typeof opts.onEnd === 'function') opts.onEnd();
+        };
+        utter.onerror = () => {
+          // If Web Speech failed (common on WebView/mobile), fall back to online Google TTS MP3
+          playWebOnlineTTS(clean, opts.onEnd);
+        };
+        window.speechSynthesis.speak(utter);
+        return;
+      } catch (e) {}
     }
+
+    // Final Layer: Online Google MP3 stream
+    playWebOnlineTTS(clean, opts.onEnd);
   }
 
   function stopSpeaking() {
+    stopWebOnlineAudio();
     if (hasNativeTTS()) {
       try { window.AndroidTTS.stop(); } catch (e) {}
     }
@@ -132,40 +203,61 @@ window.BimbaAudio = (function () {
   }
 
   function getVoiceLabel() {
-    if (hasNativeTTS()) return 'Google TTS Android (Aktif)';
+    const settings = BimbaStorage.getSettings();
+    if (hasNativeTTS()) {
+      if (settings.preferOnlineVoice) return 'Online Google Voice (WiFi/Data)';
+      try {
+        if (typeof window.AndroidTTS.getStatus === 'function') {
+          return window.AndroidTTS.getStatus();
+        }
+      } catch (e) {}
+      return 'Android TTS (Otomatis + Online Fallback)';
+    }
+    if (settings.preferOnlineVoice) return 'Online Google Voice (Streaming)';
     if (selectedVoice) return selectedVoice.name;
-    if ('speechSynthesis' in window) return 'Bahasa Indonesia (Browser)';
-    return 'Suara belum tersedia di perangkat ini';
+    if ('speechSynthesis' in window) return 'Bahasa Indonesia (Browser + Online Fallback)';
+    return 'Online Google Voice (Streaming)';
   }
 
-  /* ---------- Personalized Praise Helpers ---------- */
+  function openDeviceTTSSettings() {
+    if (hasNativeTTS() && typeof window.AndroidTTS.openSettings === 'function') {
+      try {
+        window.AndroidTTS.openSettings();
+        return true;
+      } catch (e) {}
+    }
+    return false;
+  }
+
+  /* ---------- Personalized Praise & Info Helpers ---------- */
   function childName() {
     const p = BimbaStorage.getActiveProfile();
     return p ? p.name : 'Sayang';
   }
 
-  function praiseCorrect() {
+  function praiseCorrect(extraText) {
     const msg = window.BIMBA_DATA.pickRandom(window.BIMBA_DATA.PRAISE_CORRECT).replace('{name}', childName());
     playCorrect();
-    speak(msg, { pitch: 1.16, rate: 0.94 });
+    speak(extraText ? `${msg} ${extraText}` : msg, { pitch: 1.15, rate: 0.94 });
     return msg;
   }
 
-  function praiseRetry() {
+  function praiseRetry(hint) {
     const msg = window.BIMBA_DATA.pickRandom(window.BIMBA_DATA.PRAISE_RETRY).replace('{name}', childName());
     playWrong();
-    speak(msg, { pitch: 1.05, rate: 0.92 });
+    speak(hint ? `${msg} ${hint}` : msg, { pitch: 1.06, rate: 0.92 });
     return msg;
   }
 
-  function praiseComplete() {
+  function praiseComplete(moduleTitle) {
     const msg = window.BIMBA_DATA.pickRandom(window.BIMBA_DATA.PRAISE_COMPLETE).replace('{name}', childName());
     playFanfare();
-    speak(msg, { pitch: 1.14, rate: 0.92 });
+    const full = moduleTitle ? `${msg} Modul ${moduleTitle} selesai!` : msg;
+    speak(full, { pitch: 1.14, rate: 0.92 });
     return msg;
   }
 
-  /* ---------- Speech Recognition (Voice Practice for Membaca) ---------- */
+  /* ---------- Speech Recognition (Voice Practice) ---------- */
   function canRecognizeSpeech() {
     return (
       (typeof window.AndroidSpeech !== 'undefined' && typeof window.AndroidSpeech.startListening === 'function') ||
@@ -174,7 +266,6 @@ window.BimbaAudio = (function () {
     );
   }
 
-  // Native Android callback hook
   window.__onAndroidSpeechResult = function (text, errorMsg) {
     duckMusic(false);
     if (speechCallback) {
@@ -187,7 +278,7 @@ window.BimbaAudio = (function () {
   function startListening(onResult) {
     stopSpeaking();
     stopListening();
-    duckMusic(true);
+    duckMusic(true, 10000);
 
     if (typeof window.AndroidSpeech !== 'undefined' && typeof window.AndroidSpeech.startListening === 'function') {
       speechCallback = onResult;
@@ -217,9 +308,7 @@ window.BimbaAudio = (function () {
         const res = event.results && event.results[0];
         let alternatives = [];
         if (res) {
-          for (let i = 0; i < res.length; i++) {
-            alternatives.push(res[i].transcript);
-          }
+          for (let i = 0; i < res.length; i++) alternatives.push(res[i].transcript);
         }
         activeRecognition = null;
         duckMusic(false);
@@ -255,7 +344,6 @@ window.BimbaAudio = (function () {
   }
 
   /* ---------- Cheerful Kids Backsound (Marimba/Xylophone Synth) ---------- */
-  // Sunny preschool melody in C major (frequencies in Hz, 0 = rest)
   const MELODY = [
     523.25, 659.25, 783.99, 659.25,  698.46, 880.00, 783.99, 0,
     587.33, 783.99, 659.25, 523.25,  587.33, 659.25, 523.25, 0,
@@ -269,7 +357,7 @@ window.BimbaAudio = (function () {
     261.63, 0, 293.66, 0,  196.00, 0, 261.63, 0
   ];
 
-  function playNote(freq, dur, type = 'triangle', gainPeak = 0.25, targetNode = musicGain) {
+  function playNote(freq, dur, type = 'triangle', gainPeak = 0.22, targetNode = musicGain) {
     const ctx = ensureCtx();
     if (!ctx || !targetNode || !freq) return;
     const now = ctx.currentTime;
@@ -301,15 +389,12 @@ window.BimbaAudio = (function () {
       const m = MELODY[musicStep % MELODY.length];
       const b = BASS[musicStep % BASS.length];
       if (m) {
-        // Twinkling xylophone tone + soft overtone sparkle
-        playNote(m, 0.24, 'sine', 0.28, musicGain);
-        playNote(m * 2, 0.12, 'triangle', 0.05, musicGain);
+        playNote(m, 0.24, 'sine', 0.25, musicGain);
+        playNote(m * 2, 0.12, 'triangle', 0.04, musicGain);
       }
-      if (b) {
-        playNote(b, 0.34, 'triangle', 0.16, musicGain);
-      }
+      if (b) playNote(b, 0.34, 'triangle', 0.14, musicGain);
       musicStep++;
-    }, 300); // ~100 BPM cheerful eighth-note bounce
+    }, 300);
   }
 
   function stopMusic() {
@@ -321,7 +406,7 @@ window.BimbaAudio = (function () {
   }
 
   function setMusicVolume(vol) {
-    const v = Math.max(0.05, Math.min(0.6, Number(vol) || 0.22));
+    const v = Math.max(0.05, Math.min(0.55, Number(vol) || 0.18));
     BimbaStorage.updateSettings({ musicVolume: v });
     if (musicGain && audioCtx && !isDucking) {
       musicGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.05);
@@ -399,6 +484,7 @@ window.BimbaAudio = (function () {
     speak,
     stopSpeaking,
     getVoiceLabel,
+    openDeviceTTSSettings,
     hasNativeTTS,
     praiseCorrect,
     praiseRetry,

@@ -11,7 +11,8 @@ window.BimbaStorage = (function () {
     musicEnabled: true,
     sfxEnabled: true,
     autoRead: true,
-    musicVolume: 0.22
+    preferOnlineVoice: false,
+    musicVolume: 0.18
   };
 
   function todayKey(offsetDays = 0) {
@@ -167,8 +168,10 @@ window.BimbaStorage = (function () {
   function getModuleTotalStars(moduleId) {
     const p = getActiveProfile();
     if (!p) return 0;
+    const mod = window.BIMBA_DATA.MODULES.find((m) => m.id === moduleId);
+    const maxLv = mod ? mod.levels.length : 4;
     let sum = 0;
-    for (let lv = 1; lv <= 4; lv++) {
+    for (let lv = 1; lv <= maxLv; lv++) {
       const b = p.levelBest[`${moduleId}_${lv}`];
       if (b) sum += b.stars;
     }
@@ -245,7 +248,8 @@ window.BimbaStorage = (function () {
       const mins = ms.length ? Math.max(1, Math.round(ms.reduce((a, s) => a + s.durationSec, 0) / 60)) : 0;
       let highestLevel = 0;
       let stars = 0;
-      for (let lv = 1; lv <= 4; lv++) {
+      const totalLv = m.levels.length;
+      for (let lv = 1; lv <= totalLv; lv++) {
         const b = p.levelBest[`${m.id}_${lv}`];
         if (b) {
           highestLevel = lv;
@@ -261,13 +265,15 @@ window.BimbaStorage = (function () {
         avgAccuracy: avg,
         minutes: mins,
         stars,
-        maxStars: 12,
+        maxStars: totalLv * 3,
+        totalLevels: totalLv,
         highestLevel,
         predikat: predikatFromScore(avg, ms.length)
       };
     });
 
     const levelsCompleted = Object.keys(p.levelBest).length;
+    const totalLevelsAll = window.BIMBA_DATA.MODULES.reduce((acc, m) => acc + m.levels.length, 0);
 
     let intensityStatus = 'Baru Mulai';
     if (activeDays7 >= 5 && weekSec >= 1800) intensityStatus = 'Sangat Rajin & Konsisten';
@@ -308,7 +314,7 @@ window.BimbaStorage = (function () {
       avgAccuracy,
       streak,
       levelsCompleted,
-      totalLevels: 20,
+      totalLevels: totalLevelsAll,
       totalStars: p.totalStars,
       moduleStats,
       last7,

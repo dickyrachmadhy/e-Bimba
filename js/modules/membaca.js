@@ -1,60 +1,108 @@
 /* =====================================================================
-   Modul 1: MEMBACA (Aktifkan Voice Google + Latihan Bicara Mikrofon)
-   Level 1: Huruf A-Z
-   Level 2: Suku Kata Terbuka (BA-BI-BU)
-   Level 3: Kata 2 Suku Kata
-   Level 4: Kalimat Pendek Ceria
+   Modul 1: MEMBACA — Kurikulum Lengkap biMBA AIUEO (8 Level)
+   Lv 1: HV-AIUEO | Lv 2: HV-BDG KMPSY | Lv 3: HV-JLN TRC
+   Lv 4: 4HVK     | Lv 5: 4HVS         | Lv 6: 5HVS
+   Lv 7: B-1A..1C | Lv 8: B-2 / 4HKS (Kalimat Sederhana)
    ===================================================================== */
 
 window.MembacaModule = (function () {
   function normalizeSpeech(str) {
-    return String(str || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, '')
-      .trim();
+    return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
   }
 
   function buildItems(level) {
     const D = window.BIMBA_DATA;
     if (level === 1) {
-      return D.pickRandom(D.LETTERS, 8).map((x) => ({
+      return D.HV_AIUEO.map((x) => ({
+        code: 'HV-AIUEO',
         main: `${x.ch} ${x.ch.toLowerCase()}`,
         target: x.ch,
         emoji: x.emoji,
         sub: `${x.ch} untuk ${x.word}`,
         parts: [x.ch, x.word],
-        spoken: `Huruf ${x.phonetic}. ${x.ch} untuk ${x.word.toLowerCase()}.`,
+        spoken: `Huruf vokal ${x.phonetic}. ${x.song}`,
         matchKeywords: [x.ch.toLowerCase(), x.phonetic.toLowerCase(), x.word.toLowerCase()]
       }));
     }
     if (level === 2) {
-      return D.pickRandom(D.SYLLABLES, 8).map((x) => ({
-        main: x.text,
-        target: x.text,
+      return D.HV_BDG.map((x) => ({
+        code: 'HV-BDG KMPSY',
+        main: `${x.ch} ${x.ch.toLowerCase()}`,
+        target: x.ch,
         emoji: x.emoji,
-        sub: `Contoh: ${x.sample}`,
-        parts: x.parts,
-        spoken: `Eja pelan-pelan: ${x.spell}. ${x.text.toLowerCase()}, seperti ${x.sample.toLowerCase()}.`,
-        matchKeywords: [x.text.toLowerCase(), x.sample.toLowerCase()]
+        sub: `${x.ch} untuk ${x.word}`,
+        parts: [x.ch, x.word],
+        spoken: `Huruf verbal ${x.phonetic}. ${x.ch} untuk ${x.word.toLowerCase()}.`,
+        matchKeywords: [x.ch.toLowerCase(), x.phonetic.toLowerCase(), x.word.toLowerCase()]
       }));
     }
     if (level === 3) {
-      return D.pickRandom(D.SIMPLE_WORDS, 8).map((x) => ({
+      return D.HV_JLN.map((x) => ({
+        code: 'HV-JLN TRC',
+        main: `${x.ch} ${x.ch.toLowerCase()}`,
+        target: x.ch,
+        emoji: x.emoji,
+        sub: `${x.ch} untuk ${x.word}`,
+        parts: [x.ch, x.word],
+        spoken: `Huruf verbal ${x.phonetic}. ${x.ch} untuk ${x.word.toLowerCase()}.`,
+        matchKeywords: [x.ch.toLowerCase(), x.phonetic.toLowerCase(), x.word.toLowerCase()]
+      }));
+    }
+    if (level === 4) {
+      return D.WORDS_4HVK.map((x) => ({
+        code: '4HVK',
+        main: x.word,
+        target: x.word,
+        emoji: x.emoji,
+        sub: `Pola Kembar: ${x.syllables.join(' - ')}`,
+        parts: x.syllables,
+        spoken: x.spell,
+        matchKeywords: [x.word.toLowerCase()]
+      }));
+    }
+    if (level === 5) {
+      return D.pickRandom(D.WORDS_4HVS, 8).map((x) => ({
+        code: '4HVS',
         main: x.word,
         target: x.word,
         emoji: x.emoji,
         sub: x.syllables.join(' - '),
         parts: x.syllables,
-        spoken: `${x.syllables.join(', ').toLowerCase()}. Dibaca: ${x.word.toLowerCase()}.`,
+        spoken: x.spell,
         matchKeywords: [x.word.toLowerCase()]
       }));
     }
-    return D.pickRandom(D.SENTENCES, 6).map((x) => ({
+    if (level === 6) {
+      return D.pickRandom(D.WORDS_5HVS, 8).map((x) => ({
+        code: '5HVS',
+        main: x.word,
+        target: x.word,
+        emoji: x.emoji,
+        sub: x.syllables.join(' - '),
+        parts: x.syllables,
+        spoken: x.spell,
+        matchKeywords: [x.word.toLowerCase()]
+      }));
+    }
+    if (level === 7) {
+      return D.pickRandom(D.SYLLABLES, 8).map((x) => ({
+        code: 'B-1A/1C',
+        main: x.text,
+        target: x.text,
+        emoji: x.emoji,
+        sub: `Contoh: ${x.sample}`,
+        parts: x.parts,
+        spoken: `Eja pelan-pelan: ${x.spell}. Seperti ${x.sample.toLowerCase()}.`,
+        matchKeywords: [x.text.toLowerCase(), x.sample.toLowerCase()]
+      }));
+    }
+    return D.SENTENCES_4HKS.map((x) => ({
+      code: 'B-2 / 4HKS',
       main: x.text,
       target: x.text,
       emoji: x.emoji,
-      sub: 'Baca satu kalimat dengan jelas',
-      parts: x.text.split(' '),
+      sub: 'Baca kalimat pendek dengan lancar!',
+      parts: x.words,
       isSentence: true,
       spoken: x.text.toLowerCase(),
       matchKeywords: [normalizeSpeech(x.text)]
@@ -75,8 +123,7 @@ window.MembacaModule = (function () {
       if (!n) return false;
       if (item.isSentence) {
         const words = item.target.toLowerCase().split(' ');
-        const hits = words.filter((w) => n.includes(w)).length;
-        return hits >= Math.ceil(words.length * 0.6);
+        return words.filter((w) => n.includes(w)).length >= Math.ceil(words.length * 0.6);
       }
       return item.matchKeywords.some((kw) => n === kw || n.includes(kw));
     }
@@ -87,11 +134,11 @@ window.MembacaModule = (function () {
       const settings = BimbaStorage.getSettings();
       const canMic = BimbaAudio.canRecognizeSpeech();
       const alreadyDone = completedSet.has(idx);
-      const pct = Math.round(((idx) / items.length) * 100);
+      const pct = Math.round((idx / items.length) * 100);
 
       container.innerHTML = `
         <div class="module-header">
-          <div class="module-badge-pill">📖 Membaca • Lv ${level}</div>
+          <div class="module-badge-pill"><span class="code-tag">${item.code}</span> Membaca</div>
           <div class="q-progress-wrap">
             <div class="q-progress-label">
               <span>Kartu ${idx + 1} / ${items.length}</span>
@@ -104,7 +151,7 @@ window.MembacaModule = (function () {
         </div>
 
         <div class="toggle-voice-bar">
-          <span>🗣️ Mode Voice Google (Baca Otomatis)</span>
+          <span>🗣️ Voice Google (Baca Otomatis)</span>
           <button id="read-auto-toggle" class="switch-btn ${settings.autoRead ? 'on' : ''}">
             ${settings.autoRead ? 'AKTIF' : 'MATI'}
           </button>
@@ -112,7 +159,7 @@ window.MembacaModule = (function () {
 
         <div class="stage-card">
           <div id="read-instr" class="instruction-banner">
-            🔊 Tap kartu atau tombol untuk mendengar!
+            🔊 Tap kartu atau suku kata untuk mendengar!
           </div>
 
           <div id="read-hero" class="read-hero" role="button" tabindex="0">
@@ -122,30 +169,19 @@ window.MembacaModule = (function () {
           </div>
 
           <div class="syllable-row">
-            ${item.parts
-              .map(
-                (p, i) =>
-                  `<button class="syllable-chip syl-c${i % 4}" data-part="${p}">${p}</button>`
-              )
-              .join('')}
+            ${item.parts.map((p, i) => `<button class="syllable-chip syl-c${i % 4}" data-part="${p}">${p}</button>`).join('')}
           </div>
 
           <div class="voice-controls-row">
-            <button id="btn-listen" class="btn-3d btn-sky btn-sm">
-              🔊 Dengar Suara
-            </button>
-            <button id="btn-mic" class="btn-3d btn-berry btn-sm mic-btn" ${!canMic ? 'title="Mikrofon tidak didukung, gunakan tombol Sudah Baca"' : ''}>
-              🎤 ${canMic ? 'Ucapkan!' : 'Tes Voice'}
-            </button>
-            <button id="btn-read-done" class="btn-3d btn-mint btn-sm">
-              ${alreadyDone ? '⭐ Sudah Bisa!' : '✓ Sudah Baca!'}
-            </button>
+            <button id="btn-listen" class="btn-3d btn-sky btn-sm">🔊 Dengar Suara</button>
+            <button id="btn-mic" class="btn-3d btn-berry btn-sm mic-btn">🎤 ${canMic ? 'Ucapkan!' : 'Tes Voice'}</button>
+            <button id="btn-read-done" class="btn-3d btn-mint btn-sm">${alreadyDone ? '⭐ Sudah Bisa!' : '✓ Sudah Baca!'}</button>
           </div>
 
           <div id="voice-feedback" class="voice-feedback-box ${alreadyDone ? 'ok' : ''}">
             ${alreadyDone
               ? '🌟 Hebat! Kartu ini sudah selesai dibaca.'
-              : 'Tekan <b>Dengar Suara</b> untuk mendengarkan Google, lalu coba ikuti ya!'}
+              : 'Tekan <b>Dengar Suara</b> untuk mendengar pelafalan Google, lalu ikuti dengan semangat!'}
           </div>
         </div>
 
@@ -196,14 +232,12 @@ window.MembacaModule = (function () {
         });
       });
 
-      container.querySelector('#btn-read-done').addEventListener('click', () => {
-        markDone();
-      });
+      container.querySelector('#btn-read-done').addEventListener('click', () => markDone());
 
       micBtn.addEventListener('click', () => {
         if (!canMic) {
           fb.className = 'voice-feedback-box retry';
-          fb.innerHTML = 'ℹ️ Mikrofon tidak tersedia di browser ini. Dengarkan suara Google lalu tekan <b>Sudah Baca!</b> ya!';
+          fb.innerHTML = 'ℹ️ Mikrofon tidak tersedia. Dengarkan suara Google lalu tekan <b>Sudah Baca!</b> ya!';
           BimbaAudio.speak('Ayo ucapkan keras keras ya, lalu tekan tombol sudah baca.', { force: true });
           return;
         }
@@ -230,11 +264,10 @@ window.MembacaModule = (function () {
             return;
           }
           const alts = res.alternatives && res.alternatives.length ? res.alternatives : [res.text];
-          const ok = alts.some((a) => matchesTarget(a, item));
-          if (ok) {
+          if (alts.some((a) => matchesTarget(a, item))) {
             markDone(`Kamu mengucapkan "<b>${res.text}</b>" — Hebat sekali!`);
           } else {
-            BimbaAudio.praiseRetry();
+            BimbaAudio.praiseRetry(`Yuk ucapkan ${item.target} sekali lagi.`);
             fb.className = 'voice-feedback-box retry';
             fb.innerHTML = `Terdengar "<b>${res.text}</b>". Yuk coba ucapkan <b>${item.target}</b> lagi ya!`;
           }
@@ -244,17 +277,11 @@ window.MembacaModule = (function () {
           isListening = false;
           micBtn.classList.remove('listening');
           micBtn.textContent = '🎤 Ucapkan!';
-          fb.className = 'voice-feedback-box retry';
-          fb.innerHTML = 'ℹ️ Izin mikrofon diperlukan untuk mode bicara. Gunakan <b>Sudah Baca!</b> ya.';
         }
       });
 
       container.querySelector('#btn-prev').addEventListener('click', () => {
-        if (idx > 0) {
-          BimbaAudio.playPop();
-          idx--;
-          render();
-        }
+        if (idx > 0) { BimbaAudio.playPop(); idx--; render(); }
       });
 
       container.querySelector('#btn-next').addEventListener('click', () => {
@@ -263,11 +290,10 @@ window.MembacaModule = (function () {
           idx++;
           render();
         } else {
-          const durationSec = Math.round((Date.now() - startTs) / 1000);
           onFinish({
             moduleId: 'membaca',
             level,
-            durationSec,
+            durationSec: Math.round((Date.now() - startTs) / 1000),
             correct: Math.max(passed, 1),
             total: items.length
           });
@@ -275,16 +301,11 @@ window.MembacaModule = (function () {
       });
 
       if (settings.autoRead && settings.voiceEnabled) {
-        setTimeout(() => {
-          BimbaAudio.speak(item.spoken, { rate: 0.88 });
-        }, 280);
+        setTimeout(() => BimbaAudio.speak(item.spoken, { rate: 0.88 }), 250);
       }
 
       activeCleanup = () => {
-        if (isListening) {
-          BimbaAudio.stopListening();
-          isListening = false;
-        }
+        if (isListening) { BimbaAudio.stopListening(); isListening = false; }
       };
     }
 

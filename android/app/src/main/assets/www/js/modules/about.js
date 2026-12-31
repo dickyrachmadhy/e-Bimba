@@ -11,7 +11,7 @@ window.AboutScreen = (function () {
     waUrl: 'https://wa.me/6287775760360',
     igHandle: '@dicky.rachmadhy97',
     igUrl: 'https://www.instagram.com/dicky.rachmadhy97',
-    version: '1.0.0',
+    version: '1.1.0',
     year: '2026'
   };
 
@@ -69,7 +69,7 @@ window.AboutScreen = (function () {
           </div>
         </div>
 
-        <div class="about-section-title">📚 Ringkasan Kurikulum (5 Modul × 4 Level)</div>
+        <div class="about-section-title">📚 Ringkasan Kurikulum biMBA (5 Modul • 34 Level)</div>
         <div class="about-modules-list">
           ${window.BIMBA_DATA.MODULES.map(
             (m) => `
@@ -77,7 +77,7 @@ window.AboutScreen = (function () {
               <span>${m.icon}</span>
               <div>
                 <strong>${m.num}. ${m.title}</strong>
-                <small>${m.subtitle} • 4 Level</small>
+                <small>${m.subtitle} • ${m.levels.length} Level</small>
               </div>
             </div>
           `
